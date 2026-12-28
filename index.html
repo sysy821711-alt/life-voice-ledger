@@ -258,8 +258,8 @@
       <button id="export-json-btn" class="secondary-btn full-width">匯出全部資料（JSON 備份）</button>
       <button id="export-excel-btn" class="secondary-btn full-width">匯出全部收支統計報表（Excel，年度總表＋各月分頁）</button>
       <label class="import-label">
-        匯入備份檔（只會新增，不會覆蓋現有資料）
-        <input type="file" id="import-file-input" accept="application/json,.json">
+        匯入備份檔（JSON 備份，或本 App 匯出的 Excel 報表；只會新增，不會覆蓋現有資料，已經有的帳不會重複加）
+        <input type="file" id="import-file-input" accept="application/json,.json,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
       </label>
     </div>
   </section>
@@ -288,6 +288,7 @@
 <script src="js/speech.js"></script>
 <script src="js/charts.js"></script>
 <script src="js/stats.js"></script>
+<script src="js/excel-import.js"></script>
 <script src="js/app.js"></script>
 <script>
   document.querySelectorAll('[data-goto]').forEach(btn => {
