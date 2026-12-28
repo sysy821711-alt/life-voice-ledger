@@ -1,4 +1,4 @@
-const CACHE_NAME = 'voice-ledger-v45';
+const CACHE_NAME = 'voice-ledger-v46';
 const APP_SHELL = [
   './',
   './index.html',
@@ -8,6 +8,7 @@ const APP_SHELL = [
   './js/speech.js',
   './js/charts.js',
   './js/stats.js',
+  './js/excel-import.js',
   './js/app.js',
   './icons/icon-32.png',
   './icons/icon-180.png',

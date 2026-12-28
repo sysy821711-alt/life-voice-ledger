@@ -1122,6 +1122,10 @@
   function handleImportFile(e) {
     const file = e.target.files[0];
     if (!file) return;
+    if (/\.(xlsx|xls)$/i.test(file.name)) {
+      importExcelFile(file);
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
       try {
@@ -1135,6 +1139,67 @@
       el.importFileInput.value = '';
     };
     reader.readAsText(file);
+  }
+
+  // 匯入 App 匯出的收支統計報表 Excel：Excel 裡沒有帳本資訊，所以匯入到「目前選的帳本」；
+  // 只新增帳本裡還沒有的紀錄（日期、金額、類別、備註、付款方式都一樣就視為同一筆）
+  function importExcelFile(file) {
+    const done = () => { el.importFileInput.value = ''; };
+    if (typeof XLSX === 'undefined') {
+      alert('匯入 Excel 需要先連上網路載入一次所需元件，請確認網路連線後再試一次');
+      return done();
+    }
+    const bookId = DB.getCurrentBookId();
+    const book = DB.getBooks().find(b => b.id === bookId);
+    if (!book) {
+      alert('請先建立並選擇一個帳本');
+      return done();
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const wb = XLSX.read(new Uint8Array(reader.result), { type: 'array' });
+        const sheets = wb.SheetNames.map(name => ({
+          name,
+          rows: XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, raw: true, defval: '', blankrows: true })
+        }));
+        const categories = DB.getCategories();
+        const paymentMethods = DB.getPaymentMethods();
+        const { items, skipped } = ExcelImport.parseSheets(sheets, categories.map(c => c.name), paymentMethods.map(p => p.name));
+        if (items.length === 0) {
+          alert('這個 Excel 裡找不到「收入明細」或「支出明細」，請選擇本 App 匯出的收支統計報表');
+          return done();
+        }
+        const { fresh, duplicates } = ExcelImport.filterNew(items, DB.getTransactionsByBook(bookId));
+        if (fresh.length === 0) {
+          alert(`沒有需要新增的紀錄：Excel 裡的 ${items.length} 筆，帳本「${book.name}」都已經有了`);
+          return done();
+        }
+        if (!confirm(`要把 ${fresh.length} 筆新的收支紀錄匯入到目前的帳本「${book.name}」嗎？\n（另有 ${duplicates} 筆帳本裡已經有，會略過）`)) {
+          return done();
+        }
+        const stamp = Date.now().toString(36);
+        const data = {
+          transactions: fresh.map((item, i) => ({
+            id: `xlsx-${stamp}-${i}-${Math.random().toString(36).slice(2, 8)}`,
+            bookId, type: item.type, amount: item.amount, category: item.category,
+            note: item.note, rawText: '', timestamp: ExcelImport.dateToTimestamp(item.date),
+            paymentMethod: item.paymentMethod
+          })),
+          // 帳本裡沒有的類別／付款方式一併加進去（名稱已存在的會自動略過）
+          categories: fresh.map(item => ({ type: item.type, name: item.category, icon: item.categoryIcon || undefined })),
+          paymentMethods: fresh.filter(item => item.paymentMethod).map(item => ({ name: item.paymentMethod, icon: item.paymentIcon || undefined }))
+        };
+        const result = DB.importAll(data);
+        const skippedText = skipped ? `；另有 ${skipped} 列日期或金額看不懂，已略過` : '';
+        alert(`匯入完成：新增 ${result.addedTx} 筆收支紀錄到帳本「${book.name}」，略過 ${duplicates} 筆重複${skippedText}`);
+        renderAll();
+      } catch (err) {
+        alert('匯入失敗：無法讀取這個 Excel 檔');
+      }
+      done();
+    };
+    reader.readAsArrayBuffer(file);
   }
 
   function renderBooks() {
