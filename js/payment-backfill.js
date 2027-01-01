@@ -4,11 +4,11 @@ const PaymentBackfill = (() => {
   const RULES = [
     { key: 'parking', label: '停車費（交通＋備註含「停車」）', paymentMethod: '信用卡', icon: '💳' },
     { key: 'pxmart', label: '全聯', paymentMethod: '信用卡', icon: '💳' },
-    { key: 'transfer', label: '房租、小孩生活費、零用金／零用錢、桃園店、工會會費', paymentMethod: '銀行轉帳', icon: '🏦' },
+    { key: 'transfer', label: '房租、小孩生活費、零用金／零用錢、桃園店、公會會費', paymentMethod: '銀行轉帳', icon: '🏦' },
     { key: 'cash', label: '其他所有未指定的支出', paymentMethod: '現金', icon: '💵' }
   ];
   const CREDIT_CARD_WORDS = ['全聯'];
-  const TRANSFER_WORDS = ['房租', '小孩生活費', '零用金', '零用錢', '桃園店', '工會'];
+  const TRANSFER_WORDS = ['房租', '小孩生活費', '零用金', '零用錢', '桃園店', '公會'];
 
   function isBlank(v) {
     return v == null || String(v).trim() === '';

@@ -28,14 +28,14 @@ const sample = () => [
   { id: 'k', type: 'expense', category: '購物', note: '停車', amount: 30, paymentMethod: '', timestamp: ts(1, 12) }
 ];
 
-test('全聯 → 信用卡；桃園店、工會會費 → 銀行轉帳', () => {
+test('全聯 → 信用卡；桃園店、公會會費 → 銀行轉帳', () => {
   const P = load();
   const r = P.plan([
     { id: 'p1', type: 'expense', category: '餐飲', note: '全聯買菜', amount: 500, paymentMethod: '', timestamp: ts(2, 1) },
     { id: 'p2', type: 'expense', category: '購物', note: '', rawText: '全聯福利中心', amount: 300, paymentMethod: '', timestamp: ts(2, 2) },
     { id: 't1', type: 'expense', category: '其他', note: '桃園店', amount: 8000, paymentMethod: '', timestamp: ts(2, 3) },
-    { id: 't2', type: 'expense', category: '其他', note: '工會會費', amount: 600, paymentMethod: '', timestamp: ts(2, 3) },
-    { id: 't3', type: 'expense', category: '工會費', note: '', amount: 600, paymentMethod: '', timestamp: ts(2, 3) },
+    { id: 't2', type: 'expense', category: '其他', note: '公會會費', amount: 600, paymentMethod: '', timestamp: ts(2, 3) },
+    { id: 't3', type: 'expense', category: '公會費', note: '', amount: 600, paymentMethod: '', timestamp: ts(2, 3) },
     { id: 'c1', type: 'expense', category: '餐飲', note: '便當', amount: 100, paymentMethod: '', timestamp: ts(2, 4) }
   ]);
   const ids = (key) => [...r.groups.find(g => g.key === key).items.map(t => t.id)];
