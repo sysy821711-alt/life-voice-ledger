@@ -1,4 +1,4 @@
-const CACHE_NAME = 'voice-ledger-v47';
+const CACHE_NAME = 'voice-ledger-v48';
 const APP_SHELL = [
   './',
   './index.html',
