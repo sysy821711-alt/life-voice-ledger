@@ -28,7 +28,7 @@ const sample = () => [
   { id: 'k', type: 'expense', category: '購物', note: '停車', amount: 30, paymentMethod: '', timestamp: ts(1, 12) }
 ];
 
-test('全聯、SU 正版 → 信用卡；桃園店、公會會費 → 銀行轉帳', () => {
+test('全聯、SU 正版、Netflix → 信用卡；桃園店、公會會費 → 銀行轉帳', () => {
   const P = load();
   const r = P.plan([
     { id: 'p1', type: 'expense', category: '餐飲', note: '全聯買菜', amount: 500, paymentMethod: '', timestamp: ts(2, 1) },
@@ -39,11 +39,12 @@ test('全聯、SU 正版 → 信用卡；桃園店、公會會費 → 銀行轉�
     { id: 's1', type: 'expense', category: '其他', note: 'SU正版', amount: 12000, paymentMethod: '', timestamp: ts(2, 5) },
     { id: 's2', type: 'expense', category: '教育', note: 'sketchup 年費', amount: 12000, paymentMethod: '', timestamp: ts(2, 5) },
     { id: 's3', type: 'expense', category: '其他', note: 'su 授權', amount: 12000, paymentMethod: '', timestamp: ts(2, 5) },
+    { id: 'n1', type: 'expense', category: '娛樂', note: 'Netflix月費', amount: 390, paymentMethod: '', timestamp: ts(2, 5) },
     { id: 'c1', type: 'expense', category: '餐飲', note: '便當', amount: 100, paymentMethod: '', timestamp: ts(2, 4) },
     { id: 'c2', type: 'expense', category: '餐飲', note: 'sushi', amount: 300, paymentMethod: '', timestamp: ts(2, 6) }
   ]);
   const ids = (key) => [...r.groups.find(g => g.key === key).items.map(t => t.id)];
-  assert.deepEqual(ids('card'), ['p1', 'p2', 's1', 's2', 's3']);
+  assert.deepEqual(ids('card'), ['p1', 'p2', 's1', 's2', 's3', 'n1']);
   assert.deepEqual(ids('transfer'), ['t1', 't2', 't3']);
   assert.deepEqual(ids('cash'), ['c1', 'c2']);
 });
