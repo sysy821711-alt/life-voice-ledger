@@ -39,7 +39,8 @@
       'recurring-category-chips', 'recurring-payment-chips', 'recurring-payment-chips-label', 'recurring-frequency-input', 'recurring-start-input',
       'recurring-type-toggle', 'budget-form',
       'category-manage-type-toggle', 'category-manage-list', 'new-category-icon', 'new-category-name', 'new-category-btn',
-      'payment-manage-list', 'new-payment-icon', 'new-payment-name', 'new-payment-btn'
+      'payment-manage-list', 'new-payment-icon', 'new-payment-name', 'new-payment-btn',
+      'backfill-preview-btn', 'backfill-preview', 'backfill-undo-btn'
     ];
     ids.forEach(id => {
       el[toCamel(id)] = document.getElementById(id);
@@ -918,6 +919,92 @@
     el.exportJsonBtn.addEventListener('click', exportJson);
     el.exportExcelBtn.addEventListener('click', () => exportExcel());
     el.importFileInput.addEventListener('change', handleImportFile);
+    el.backfillPreviewBtn.addEventListener('click', showBackfillPreview);
+    el.backfillUndoBtn.addEventListener('click', undoBackfill);
+  }
+
+  // ---------- 一次性補填付款方式 ----------
+  const BACKFILL_BACKUP_KEY = 'voiceLedger.paymentBackfillBackup';
+
+  function readBackfillBackup() {
+    try { return JSON.parse(localStorage.getItem(BACKFILL_BACKUP_KEY) || 'null'); } catch (e) { return null; }
+  }
+
+  function renderBackfillUndo() {
+    const backup = readBackfillBackup();
+    el.backfillUndoBtn.classList.toggle('hidden', !backup);
+    if (backup) {
+      const d = new Date(backup.at);
+      el.backfillUndoBtn.textContent = `復原上一次補填（${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}，${backup.changes.length} 筆）`;
+    }
+  }
+
+  function showBackfillPreview() {
+    const bookId = DB.getCurrentBookId();
+    const book = DB.getBooks().find(b => b.id === bookId);
+    if (!book) {
+      alert('請先建立並選擇一個帳本');
+      return;
+    }
+    const result = PaymentBackfill.plan(DB.getTransactionsByBook(bookId));
+    el.backfillPreview.classList.remove('hidden');
+    if (result.total === 0) {
+      el.backfillPreview.innerHTML = `<p class="backfill-summary">帳本「${escapeHtml(book.name)}」裡沒有付款方式空白的支出，不需要補填 👍</p>`;
+      return;
+    }
+    const groupHtml = result.groups.map(g => {
+      const list = g.items.map(t => `<li>${formatDateOnly(t.timestamp)}　${escapeHtml(DB.getCategoryIcon(t.category))} ${escapeHtml(t.category)}　${escapeHtml(t.note || t.rawText || '')}　<b>${t.amount.toLocaleString()}</b></li>`).join('');
+      return `
+        <div class="backfill-group">
+          <div class="backfill-group-head"><span>${escapeHtml(g.label)} → ${g.icon} ${escapeHtml(g.paymentMethod)}</span><b>${g.items.length} 筆</b></div>
+          ${g.items.length ? `<details><summary>查看明細</summary><ul>${list}</ul></details>` : ''}
+        </div>`;
+    }).join('');
+    el.backfillPreview.innerHTML = `
+      <p class="backfill-summary">帳本「${escapeHtml(book.name)}」共有 <b>${result.total}</b> 筆支出付款方式空白，預計這樣補：</p>
+      ${groupHtml}
+      <div class="backfill-actions">
+        <button type="button" class="secondary-btn" data-backfill="cancel">取消</button>
+        <button type="button" class="primary-btn" data-backfill="apply">確認套用（${result.total} 筆）</button>
+      </div>`;
+    el.backfillPreview.querySelector('[data-backfill="cancel"]').addEventListener('click', hideBackfillPreview);
+    el.backfillPreview.querySelector('[data-backfill="apply"]').addEventListener('click', () => applyBackfill(bookId, book.name));
+  }
+
+  function hideBackfillPreview() {
+    el.backfillPreview.classList.add('hidden');
+    el.backfillPreview.innerHTML = '';
+  }
+
+  function applyBackfill(bookId, bookName) {
+    // 按下確認的當下重新計算一次，避免預覽後資料又有變動
+    const { changes } = PaymentBackfill.plan(DB.getTransactionsByBook(bookId));
+    if (changes.length === 0) {
+      hideBackfillPreview();
+      return;
+    }
+    // 套用前備份：整份資料＋這次要改的清單，存在這台裝置裡，可用「復原」改回去
+    try {
+      localStorage.setItem(BACKFILL_BACKUP_KEY, JSON.stringify({ at: Date.now(), bookId, changes, fullBackup: DB.exportAll() }));
+    } catch (e) {
+      alert('備份失敗（裝置儲存空間可能不足），為了安全沒有套用。請先用「匯出全部資料（JSON 備份）」存一份再試。');
+      return;
+    }
+    PaymentBackfill.RULES.forEach(r => DB.addPaymentMethod(r.paymentMethod, r.icon));
+    const count = DB.mutateTransactions(txs => PaymentBackfill.applyFill(txs, changes));
+    hideBackfillPreview();
+    renderAll();
+    alert(`補填完成：帳本「${bookName}」共 ${count} 筆支出已補上付款方式。\n已在這台裝置備份，需要的話可以按「復原上一次補填」。`);
+  }
+
+  function undoBackfill() {
+    const backup = readBackfillBackup();
+    if (!backup) return;
+    if (!confirm(`要把上一次補填的 ${backup.changes.length} 筆付款方式改回空白嗎？\n（之後你自己手動改過付款方式的帳不會被動到）`)) return;
+    const count = DB.mutateTransactions(txs => PaymentBackfill.applyUndo(txs, backup.changes));
+    localStorage.removeItem(BACKFILL_BACKUP_KEY);
+    renderAll();
+    alert(`已復原：${count} 筆支出的付款方式改回空白`);
   }
 
   function downloadBlob(filename, blob) {
@@ -1383,6 +1470,7 @@
     renderRecurringList();
     renderCategoryManageList();
     renderPaymentManageList();
+    renderBackfillUndo();
   }
 
   function registerServiceWorker() {

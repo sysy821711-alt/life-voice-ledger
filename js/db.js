@@ -155,6 +155,14 @@ const DB = (() => {
     writeJSON(TX_KEY, transactions);
   }
 
+  // 一次批次修改多筆紀錄：fn 直接改傳入的陣列，改完整批存回（例如補填付款方式）
+  function mutateTransactions(fn) {
+    const transactions = getTransactions();
+    const result = fn(transactions);
+    saveTransactions(transactions);
+    return result;
+  }
+
   function addTransaction({ bookId, type, amount, category, note, rawText, timestamp, paymentMethod }) {
     const transactions = getTransactions();
     const tx = {
@@ -589,7 +597,7 @@ const DB = (() => {
   return {
     getBooks, addBook, updateBook, deleteBook,
     getCurrentBookId, setCurrentBookId,
-    getTransactions, addTransaction, updateTransaction, deleteTransaction, getTransactionsByBook,
+    getTransactions, addTransaction, updateTransaction, deleteTransaction, getTransactionsByBook, mutateTransactions,
     getBudgets, setBudget,
     getRecurrings, addRecurring, updateRecurring, deleteRecurring, applyDueRecurrings, dueOccurrenceDates,
     getCategories, getCategoryIcon, addCategory, deleteCategory, updateCategory,
