@@ -4,13 +4,13 @@ const PaymentBackfill = (() => {
   const RULES = [
     { key: 'parking', label: '停車費（交通＋備註含「停車」）', paymentMethod: '信用卡', icon: '💳' },
     { key: 'card', label: '全聯、SU（SketchUp）正版、Netflix', paymentMethod: '信用卡', icon: '💳' },
-    { key: 'transfer', label: '房租、小孩生活費、零用金／零用錢、桃園店、桃園水電、公會會費、會計師', paymentMethod: '銀行轉帳', icon: '🏦' },
+    { key: 'transfer', label: '房租、小孩生活費、零用金／零用錢、桃園水電、公會會費、會計師', paymentMethod: '銀行轉帳', icon: '🏦' },
     { key: 'cash', label: '其他所有未指定的支出', paymentMethod: '現金', icon: '💵' }
   ];
   const CREDIT_CARD_WORDS = ['全聯', '正版', '網飛'];
   // 英文字大小寫都算；「SU」要單獨出現才算，避免 sushi 之類的字被誤判
   const CREDIT_CARD_PATTERNS = [/sketch\s*up/i, /netflix/i, /(^|[^a-z])su([^a-z]|$)/i];
-  const TRANSFER_WORDS = ['房租', '小孩生活費', '零用金', '零用錢', '桃園店', '桃園水電', '公會', '會計師'];
+  const TRANSFER_WORDS = ['房租', '小孩生活費', '零用金', '零用錢', '桃園水電', '公會', '會計師'];
 
   function isBlank(v) {
     return v == null || String(v).trim() === '';
