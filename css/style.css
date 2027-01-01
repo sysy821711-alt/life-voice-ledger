@@ -790,6 +790,54 @@ main {
   margin-bottom: 10px;
 }
 
+/* 補填付款方式的預覽 */
+.backfill-preview {
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+
+.backfill-summary {
+  margin: 0 0 10px;
+  line-height: 1.5;
+}
+
+.backfill-group {
+  border: 1px solid rgba(0,0,0,0.08);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+}
+
+.backfill-group-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.backfill-group details {
+  margin-top: 6px;
+  color: var(--text-muted);
+}
+
+.backfill-group ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  max-height: 220px;
+  overflow-y: auto;
+  line-height: 1.7;
+}
+
+.backfill-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.backfill-actions button {
+  flex: 1;
+  margin-bottom: 0 !important;
+}
+
 .import-label {
   display: block;
   font-size: 13px;

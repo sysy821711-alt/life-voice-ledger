@@ -262,6 +262,14 @@
         <input type="file" id="import-file-input" accept="application/json,.json,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
       </label>
     </div>
+
+    <div class="backup-section">
+      <h3>補填付款方式</h3>
+      <p class="backup-hint">把目前帳本裡「付款方式空白（未指定）」的支出一次補好：停車費 → 信用卡；房租、小孩生活費、零用金／零用錢 → 銀行轉帳；其他 → 現金。已經有付款方式的帳不會動。會先顯示預覽，按確認才套用，套用前自動備份，之後也能復原。</p>
+      <button id="backfill-preview-btn" class="secondary-btn full-width">檢查未指定付款方式的支出</button>
+      <div id="backfill-preview" class="backfill-preview hidden"></div>
+      <button id="backfill-undo-btn" class="secondary-btn full-width hidden">復原上一次補填</button>
+    </div>
   </section>
 </main>
 
@@ -289,6 +297,7 @@
 <script src="js/charts.js"></script>
 <script src="js/stats.js"></script>
 <script src="js/excel-import.js"></script>
+<script src="js/payment-backfill.js"></script>
 <script src="js/app.js"></script>
 <script>
   document.querySelectorAll('[data-goto]').forEach(btn => {
